@@ -1,24 +1,28 @@
 import type { ReactElement } from "react";
 import { redirect } from "next/navigation";
 import { Navbar } from "@/components/layout/Navbar";
-import { ensureProfileForUser } from "@/lib/profiles";
-import { createInsForgeServerClient } from "@/lib/insforge-server";
+import { PageLoadError } from "@/components/layout/PageLoadError";
+import { loadAuthenticatedPageContext } from "@/lib/page-context";
 
 export default async function FindJobsPage(): Promise<ReactElement> {
-  const insforge = await createInsForgeServerClient();
-  const { data } = await insforge.auth.getCurrentUser();
+  const context = await loadAuthenticatedPageContext();
 
-  if (!data.user) {
+  if (context.status === "unauthenticated") {
     redirect("/login");
   }
 
-  const profileResult = await ensureProfileForUser(
-    insforge,
-    data.user.id,
-    data.user.email,
-  );
+  if (context.status === "load_failed") {
+    return (
+      <div className="min-h-full bg-background text-text-primary">
+        <Navbar isAuthenticated />
+        <main className="mx-auto max-w-[1440px] px-8 py-8">
+          <PageLoadError />
+        </main>
+      </div>
+    );
+  }
 
-  if (!profileResult.success) {
+  if (!context.profileReady) {
     console.error("[app/find-jobs] Profile repair failed");
   }
 

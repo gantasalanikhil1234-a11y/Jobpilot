@@ -30,6 +30,8 @@ After building any component — update this file with the component name, file 
 | OAuthButtons | `components/auth/OAuthButtons.tsx` | Full width OAuth buttons use `rounded-md`, a Google `border border-border bg-surface` treatment, a GitHub `bg-overlay` treatment, token based text, `focus-visible:outline-accent`, and `disabled:opacity-70` pending state. |
 | LogoutButton | `components/auth/LogoutButton.tsx` | Compact `bg-overlay` navbar action with the same focus and disabled treatments as other primary actions; failed sign-out appears as a right-aligned `text-error` alert. |
 | LoginPage | `app/(auth)/login/page.tsx` | Centered `bg-background` authentication page with a `rounded-xl border border-border bg-surface p-6 shadow-card` card, `mt-8` content rhythm, token based type hierarchy, and human readable `role="alert"` callback errors. |
+| PageLoadError | `components/layout/PageLoadError.tsx` | In-page fallback card (`rounded-xl border border-border bg-surface p-6 shadow-card`) shown when an authenticated page cannot load its data; token based type hierarchy and a `bg-accent` "Try again" button that calls `router.refresh()`. |
+| ErrorBoundary | `app/error.tsx` / `app/global-error.tsx` | Route and root error boundaries; centered `max-w-md` card on `bg-background` with a `bg-accent` retry button that calls `reset()`. |
 
 ### LogoutButton
 
@@ -49,6 +51,21 @@ Last updated: 2026-08-12
 | Accent usage | `focus-visible:outline-accent` |
 
 **Pattern notes:** This authenticated navbar action deliberately matches the compact primary action used by the guest navbar, with an accessible inline error below it when sign-out fails.
+
+### PageLoadError
+
+File: `components/layout/PageLoadError.tsx`
+Last updated: 2026-08-13
+
+| Property | Class |
+| --- | --- |
+| Card | `rounded-xl border border-border bg-surface p-6 shadow-card` |
+| Label | `text-accent text-xs font-medium uppercase tracking-[0.14em]` |
+| Heading | `text-text-primary text-2xl font-semibold` |
+| Body | `text-text-secondary text-sm leading-6` |
+| Retry button | `bg-accent text-accent-foreground rounded-md px-4 py-2 text-sm font-medium`, `hover:bg-accent-dark`, `focus-visible:outline-accent`, `disabled:opacity-70` |
+
+**Pattern notes:** Client component. Reused by `/profile`, `/dashboard`, and `/find-jobs` when `loadAuthenticatedPageContext` reports `load_failed`, so a thrown InsForge error shows a recoverable card instead of blanking the route. The retry button reuses the primary action treatment.
 
 ## Feature updates
 

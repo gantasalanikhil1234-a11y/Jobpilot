@@ -1,31 +1,35 @@
 import type { ReactElement } from "react";
 import { redirect } from "next/navigation";
 import { Navbar } from "@/components/layout/Navbar";
+import { PageLoadError } from "@/components/layout/PageLoadError";
 import { PostHogIdentifier } from "@/components/PostHogIdentifier";
-import { ensureProfileForUser } from "@/lib/profiles";
-import { createInsForgeServerClient } from "@/lib/insforge-server";
+import { loadAuthenticatedPageContext } from "@/lib/page-context";
 
 export default async function DashboardPage(): Promise<ReactElement> {
-  const insforge = await createInsForgeServerClient();
-  const { data } = await insforge.auth.getCurrentUser();
+  const context = await loadAuthenticatedPageContext();
 
-  if (!data.user) {
+  if (context.status === "unauthenticated") {
     redirect("/login");
   }
 
-  const profileResult = await ensureProfileForUser(
-    insforge,
-    data.user.id,
-    data.user.email,
-  );
+  if (context.status === "load_failed") {
+    return (
+      <div className="min-h-full bg-background text-text-primary">
+        <Navbar isAuthenticated />
+        <main className="mx-auto max-w-[1440px] px-8 py-8">
+          <PageLoadError />
+        </main>
+      </div>
+    );
+  }
 
-  if (!profileResult.success) {
+  if (!context.profileReady) {
     console.error("[app/dashboard] Profile repair failed");
   }
 
   return (
     <div className="min-h-full bg-background text-text-primary">
-      <PostHogIdentifier userId={data.user.id} />
+      <PostHogIdentifier userId={context.userId} />
       <Navbar isAuthenticated />
       <main className="mx-auto flex max-w-[1440px] px-8 py-8">
         <section className="w-full rounded-xl border border-border bg-surface p-6 shadow-card">
