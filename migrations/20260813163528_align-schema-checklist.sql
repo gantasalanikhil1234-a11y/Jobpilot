@@ -1,0 +1,5 @@
+ALTER TABLE public.profiles
+ADD COLUMN linkedin_connected BOOLEAN NOT NULL DEFAULT FALSE;
+
+ALTER TABLE public.jobs
+ADD COLUMN is_tailored BOOLEAN NOT NULL DEFAULT FALSE;
